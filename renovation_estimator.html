@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Renovation Cost Estimator — Group 25 · Politecnico di Milano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0a2540;--navy-deep:#061a30;--navy-light:#1a3a5c;
+    --gold:#c9a227;--gold-light:#e6c75e;--cream:#fafaf7;--ink:#1a1f2e;
+    --grey-1:#f5f5f1;--grey-2:#e8e6df;--grey-3:#9a9a93;--grey-4:#5a5a55;
+    --green:#2d6a4f;--red:#9a3324;--orange:#bf6f2e;
+    --serif:'Fraunces',Georgia,serif;--sans:'Manrope',-apple-system,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  /* HIDDEN ELEMENTS */
+  .country-tabs-wrap,.complexity-wrap{display:none !important}
+  /* HEADER */
+  header.top{background:var(--navy);color:#fff;padding:18px 40px;border-bottom:3px solid var(--gold);display:flex;justify-content:space-between;align-items:center}
+  header.top h1{font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:-.01em}
+  header.top h1 .v{font-family:var(--mono);font-size:14px;background:var(--gold);color:var(--navy);padding:2px 8px;border-radius:3px;margin-left:10px;font-weight:600}
+  header.top .sub{font-family:var(--sans);font-size:12px;color:var(--gold-light);letter-spacing:.06em;text-transform:uppercase}
+  /* LAYOUT */
+  .layout{display:grid;grid-template-columns:380px 1fr;min-height:calc(100vh - 73px)}
+  @media(max-width:1000px){.layout{grid-template-columns:1fr}}
+  aside.sidebar{background:#fff;border-right:1px solid var(--grey-2);padding:24px 24px 60px;overflow-y:auto}
+  .sidebar h2{font-family:var(--serif);font-weight:600;font-size:13px;color:var(--navy);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;margin-top:24px;padding-bottom:8px;border-bottom:1px solid var(--grey-2)}
+  .sidebar h2:first-child{margin-top:0}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:11px;font-weight:600;color:var(--grey-4);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+  .field input,.field select{width:100%;padding:9px 11px;border:1px solid var(--grey-2);border-radius:4px;font-family:var(--mono);font-size:13px;color:var(--ink);background:#fff;transition:border-color .15s}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 2px rgba(10,37,64,.08)}
+  .add-room{background:var(--navy);color:#fff;border:none;width:100%;padding:11px;font-family:var(--sans);font-size:13px;font-weight:600;border-radius:4px;cursor:pointer;letter-spacing:.02em;transition:background .15s}
+  .add-room:hover{background:var(--navy-deep)}
+  .add-room::before{content:"+ "}
+  .room-picker{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px}
+  .room-picker button{padding:9px 4px;background:#fff;border:1px solid var(--grey-2);border-radius:4px;font-family:var(--sans);font-size:11px;font-weight:500;color:var(--ink);cursor:pointer;transition:all .15s;text-align:center}
+  .room-picker button:hover{background:var(--grey-1);border-color:var(--navy)}
+  .room-picker.hidden{display:none}
+  .room-list{margin-top:12px}
+  .room-entry{background:var(--grey-1);padding:11px;border-radius:5px;margin-bottom:10px;border-left:3px solid var(--navy)}
+  .room-entry .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .room-entry .name{font-family:var(--serif);font-weight:600;font-size:13px;color:var(--navy)}
+  .room-entry .remove{background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;line-height:1;padding:2px 6px}
+  .room-entry .remove:hover{color:var(--navy)}
+  .room-entry .inputs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .room-entry input{width:100%;padding:6px 8px;border:1px solid var(--grey-2);border-radius:3px;font-family:var(--mono);font-size:11px;background:#fff}
+  .room-entry .input-label{font-size:9px;color:var(--grey-4);letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px}
+  .reset-btn{background:transparent;color:var(--grey-4);border:1px solid var(--grey-2);width:100%;padding:9px;font-family:var(--sans);font-size:11px;border-radius:4px;cursor:pointer;letter-spacing:.04em;margin-top:14px;text-transform:uppercase}
+  .reset-btn:hover{background:var(--grey-1)}
+  main.main{padding:30px 40px 80px;overflow-y:auto}
+  @media(max-width:1000px){main.main{padding:20px}}
+  .page-title{font-family:var(--serif);font-size:30px;font-weight:600;color:var(--navy);margin-bottom:8px;letter-spacing:-.015em}
+  .page-sub{color:var(--grey-4);font-size:13px;margin-bottom:30px;max-width:780px}
+  .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:30px}
+  @media(max-width:760px){.kpi-row{grid-template-columns:1fr}}
+  .kpi{background:#fff;border:1px solid var(--grey-2);border-radius:6px;padding:18px 20px}
+  .kpi.deterioration{border-left:4px solid var(--gold)}
+  .kpi.base{border-left:4px solid var(--navy)}
+  .kpi.total{border-left:4px solid var(--green);background:#f7fbf9}
+  .kpi .lbl{font-size:10px;color:var(--grey-4);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+  .kpi .val{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--navy);letter-spacing:-.01em}
+  .kpi.total .val{color:var(--green)}
+  .kpi .note{font-size:11px;color:var(--grey-4);margin-top:6px}
+  .room-detail{background:#fff;border:1px solid var(--grey-2);border-radius:6px;padding:20px 24px;margin-bottom:14px}
+  .room-detail .room-head{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--grey-2)}
+  .room-detail .room-head h3{font-family:var(--serif);font-size:17px;color:var(--navy);font-weight:600}
+  .room-detail .room-meta{font-family:var(--mono);font-size:11px;color:var(--grey-4)}
+  .room-detail .room-base{background:var(--grey-1);padding:10px 14px;border-radius:4px;display:flex;justify-content:space-between;margin-bottom:14px;font-size:12px}
+  .room-detail .room-base .lbl{color:var(--grey-4)}
+  .room-detail .room-base .val{font-family:var(--mono);font-weight:600;color:var(--navy)}
+  table.risks{width:100%;border-collapse:collapse;font-size:13px}
+  table.risks th{background:var(--navy);color:#fff;font-family:var(--sans);font-weight:600;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;text-align:left}
+  table.risks th:last-child,table.risks td:last-child{text-align:right}
+  table.risks td{padding:10px 12px;border-bottom:1px solid var(--grey-2);vertical-align:middle}
+  table.risks td.label{font-weight:500;color:var(--ink)}
+  table.risks td.num{font-family:var(--mono);font-size:12px;color:var(--ink)}
+  table.risks td input{width:90px;padding:5px 7px;border:1px solid var(--grey-2);border-radius:3px;font-family:var(--mono);font-size:11px;background:#fff;text-align:right}
+  .det-badge{display:inline-block;padding:3px 8px;border-radius:3px;font-family:var(--mono);font-weight:600;font-size:11px}
+  .det-badge.zero{background:var(--grey-1);color:var(--grey-4)}
+  .det-badge.low{background:#e7f0e9;color:var(--green)}
+  .det-badge.med{background:#fdf3e0;color:var(--orange)}
+  .det-badge.high{background:#f9e6e0;color:var(--red)}
+  tr.source-row{display:none}
+  tr.source-row.open{display:table-row}
+  tr.source-row td{background:var(--grey-1);padding:14px 16px !important;border-bottom:1px solid var(--grey-2) !important}
+  tr.source-row .src-content{border-left:3px solid var(--gold);padding-left:14px}
+  tr.source-row .src-title{font-family:var(--serif);font-weight:600;font-size:12px;color:var(--navy);letter-spacing:.02em;margin-bottom:6px;text-transform:uppercase}
+  tr.source-row .src-citation{font-size:12px;color:var(--ink);margin-bottom:6px;line-height:1.55}
+  tr.source-row .src-url{font-family:var(--mono);font-size:11px;color:var(--navy);margin-bottom:6px;word-break:break-all}
+  tr.source-row .src-url a{color:var(--navy);text-decoration:underline}
+  tr.source-row .src-note{font-size:11px;color:var(--grey-4);font-style:italic;margin-top:6px;padding-top:6px;border-top:1px dashed var(--grey-2)}
+  .src-toggle{background:none;border:1px solid var(--grey-2);color:var(--navy);cursor:pointer;font-family:var(--sans);font-size:10px;font-weight:600;padding:3px 8px;border-radius:3px;letter-spacing:.04em;text-transform:uppercase;transition:all .15s}
+  .src-toggle:hover,.src-toggle.open{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .curve-card{background:#fff;border:1px solid var(--grey-2);border-radius:6px;padding:22px 24px;margin-bottom:20px}
+  .curve-card h2{font-family:var(--serif);font-size:16px;font-weight:600;color:var(--navy);margin-bottom:6px}
+  .curve-card p.expl{font-size:12px;color:var(--grey-4);margin-bottom:16px;line-height:1.6}
+  .curve-card svg{width:100%;height:auto;display:block}
+  .method-card{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-deep) 100%);color:#fff;border-radius:6px;padding:24px 28px;margin-bottom:20px}
+  .method-card h2{font-family:var(--serif);color:var(--gold-light);font-size:16px;margin-bottom:14px;font-weight:600}
+  .method-list{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.method-list{grid-template-columns:1fr}}
+  .method-item{border-left:2px solid var(--gold);padding-left:12px}
+  .method-item .t{font-family:var(--serif);font-weight:600;font-size:13px;margin-bottom:4px;color:#fff}
+  .method-item .d{font-size:11px;color:#c0c8d5;line-height:1.55}
+  .empty{background:#fff;border:2px dashed var(--grey-2);border-radius:6px;padding:40px 30px;text-align:center;color:var(--grey-4);margin-bottom:30px}
+  .empty .title{font-family:var(--serif);font-size:17px;color:var(--navy);margin-bottom:8px}
+  .empty .body{font-size:12px;line-height:1.6}
+  footer.bot{padding:24px 40px;background:var(--navy-deep);color:#8da4be;font-size:11px;border-top:3px solid var(--gold);text-align:center}
+  footer.bot strong{color:var(--gold-light)}
+  .pricebook{background:#fef9e7;border:1px solid #f0d979;border-left:3px solid var(--gold);border-radius:5px;padding:13px 16px;margin-bottom:16px;font-size:12px;line-height:1.55}
+  .pricebook .pb-title{font-weight:600;color:var(--navy);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+  .pricebook a{color:var(--navy);font-family:var(--mono);font-size:11px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Renovation Cost Estimator<span class="v">Group 25</span></h1>
+  <div class="sub">Politecnico di Milano · Project Management Course</div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+
+  <!-- HIDDEN: country tabs (Italy hardcoded) -->
+  <div class="country-tabs-wrap">
+    <button id="btnIT" class="active">Italy</button>
+    <button id="btnUK">UK</button>
+  </div>
+
+  <h2>Building Information</h2>
+  <div class="field">
+    <label>Construction year</label>
+    <input type="number" id="constructionYear" value="1965" min="1900" max="2025">
+  </div>
+
+  <!-- HIDDEN: complexity (low hardcoded) -->
+  <div class="complexity-wrap">
+    <div class="field">
+      <label>Project complexity</label>
+      <select id="complexity">
+        <option value="low" selected>Low complexity</option>
+        <option value="medium">Medium complexity</option>
+        <option value="high">High complexity</option>
+      </select>
+    </div>
+  </div>
+
+  <h2>Pipe Material (building-wide)</h2>
+  <div class="field">
+    <label>Material installed</label>
+    <select id="pipeMaterial">
+      <option value="galvanized">Galvanized steel — RSL 20-40 yr</option>
+      <option value="cast_iron">Cast iron — RSL 40-80 yr</option>
+      <option value="brass">Brass — RSL 40-80 yr</option>
+      <option value="copper" selected>Copper — RSL 50-80 yr</option>
+      <option value="pvc">PVC — RSL 50-80 yr</option>
+    </select>
+  </div>
+
+  <h2>Add Rooms</h2>
+  <button class="add-room" id="addRoomBtn">Add a room</button>
+  <div class="room-picker hidden" id="roomPicker">
+    <button data-type="kitchen">🍳 Kitchen</button>
+    <button data-type="bathroom">🛁 Bathroom</button>
+    <button data-type="living_room">🛋️ Living Room</button>
+    <button data-type="bedroom">🛌 Bedroom</button>
+    <button data-type="balcony" style="grid-column:1/-1">🌿 Balcony</button>
+  </div>
+
+  <div class="room-list" id="roomList"></div>
+  <button class="reset-btn" id="resetBtn">↺ Reset to sample project</button>
+
+</aside>
+
+<main class="main">
+  <h1 class="page-title" id="pageTitle">Renovation Cost Estimate — Milan</h1>
+  <p class="page-sub" id="pageSub">A 1965 building in Milan, Italy. Base cost computed from per-m² rates entered by the project manager. Deterioration cost added per component where building age has exceeded the minimum Reference Service Life.</p>
+
+  <div class="pricebook" id="pricebook"></div>
+
+  <div class="kpi-row">
+    <div class="kpi base">
+      <div class="lbl">Base cost (area × rate)</div>
+      <div class="val" id="kpiBase">€0</div>
+      <div class="note" id="kpiBaseNote">Sum of (area × rate) over rooms</div>
+    </div>
+    <div class="kpi deterioration">
+      <div class="lbl">Deterioration cost</div>
+      <div class="val" id="kpiDet">€0</div>
+      <div class="note">Σ (area × replacement_cost × deterioration%) per risk</div>
+    </div>
+    <div class="kpi total">
+      <div class="lbl">Total estimate</div>
+      <div class="val" id="kpiTotal">€0</div>
+      <div class="note">Base + deterioration</div>
+    </div>
+  </div>
+
+  <div class="curve-card">
+    <h2>Deterioration curve (k=2 cumulative)</h2>
+    <p class="expl">
+      Below the minimum Reference Service Life (RSL_min): 0% deterioration. Above the maximum (RSL_max): 100%. Between, deterioration accelerates non-linearly per the formula
+      <strong style="font-family:var(--mono);color:var(--navy)">d(t) = ((age − RSL_min) / (RSL_max − RSL_min))²</strong>. The current building's age is marked on the curves below.
+    </p>
+    <div id="curveSvgWrap"></div>
+  </div>
+
+  <div id="roomResults"></div>
+
+  <div class="method-card">
+    <h2>Methodology &amp; sources used in this model</h2>
+    <div class="method-list">
+      <div class="method-item">
+        <div class="t">ISO 15686-8:2008</div>
+        <div class="d">Factor Method for service-life estimation. Clause 6 defines the formula ESL = RSL × φA × … × φG. We use the simplified form age-vs-RSL directly, due to the impossibility of measuring factors A-G on a 1965 building.</div>
+      </div>
+      <div class="method-item">
+        <div class="t">Daniotti &amp; Lupica Spagnolo (2008)</div>
+        <div class="d">"Service Life Estimation using Reference Service Life Databases and Enhanced Factor Method", 11DBMC Istanbul, paper T 41. Politecnico di Milano + CSTB. Probabilistic extension validating triangular distributions over ISO factors.</div>
+      </div>
+      <div class="method-item">
+        <div class="t">UNI 11156:2006 (planned)</div>
+        <div class="d">"La valutazione della durabilità dei componenti edilizi". Italian normative reference for component durability. To be accessed through Politecnico library and integrated in next revision; current RSL values cited from industry reference sources.</div>
+      </div>
+      <div class="method-item">
+        <div class="t">Prezzario LOM252 (Italy)</div>
+        <div class="d">Lombardia regional price list, approved by DGR XII/4571 of 16 June 2025. Used for per-m² rate orientation. PM enters specific rates from <em>computo metrico</em> against the Prezzario.</div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<footer class="bot">
+  <strong>Renovation Cost Estimator</strong> &nbsp;·&nbsp; Politecnico di Milano · Project Management Course · 2026
+  <br>Built following ISO 15686-8 Factor Method · k=2 cumulative deterioration · Milan, Italy · Click any "Source ↓" button to verify citation
+</footer>
+
+<script>
+const PIPE_MATERIALS={
+  galvanized:{name:"Galvanized steel",rsl_min:20,rsl_max:40},
+  cast_iron:{name:"Cast iron",rsl_min:40,rsl_max:80},
+  brass:{name:"Brass",rsl_min:40,rsl_max:80},
+  copper:{name:"Copper",rsl_min:50,rsl_max:80},
+  pvc:{name:"PVC",rsl_min:50,rsl_max:80}
+};
+const PIPE_SOURCE={
+  citation:"Idraulico Catania — Quando sostituire i tubi d'acqua. Industry technical reference covering 5 pipe material classes used in Italian residential plumbing.",
+  url:"https://www.idraulicocatania.org/blog/quando-sostituire-i-tubi-d-acqua",
+  note:"Source tier: industry technical reference. To be cross-validated against UNI 9182 (plumbing systems) and UNI 11156:2006 (component durability) in the next revision through Politecnico library access."
+};
+const COMPONENTS={
+  plumbing_pipes:{name:"Plumbing pipes",use_pipe_material:true,source:PIPE_SOURCE},
+  drain_pipes:{name:"Drain pipes",use_pipe_material:true,source:PIPE_SOURCE},
+  electrical_wiring:{name:"Electrical wiring",rsl_min:25,rsl_max:40,source:{
+    citation:"Elettroforniture 2000 — Quando rifare l'impianto elettrico. Italian industry reference on when residential wiring should be replaced.",
+    url:"https://www.elettroforniture2000.it/quando-rifare-limpianto-elettrico-ecco-i-segnali-a-cui-stare-attenti/",
+    note:"Source tier: industry technical reference. Consistent with Italian regulation CEI 64-8 (electrical safety) which mandates technical compliance for installations and a Dichiarazione di Conformità for installations done after 27 March 2008. Pre-1990 wiring typically lacks modern earthing and is at end of life."
+  }},
+  waterproofing:{name:"Waterproofing membrane",rsl_min:10,rsl_max:25,source:{
+    citation:"Winkler Chimica — Quanto dura un'impermeabilizzazione. Manufacturer reference covering bituminous, PVC, and liquid waterproofing systems used in Italian buildings.",
+    url:"https://winklerchimica.com/quanto-dura-impermeabilizzazione/",
+    note:"Source tier: manufacturer / industry technical reference. Bituminous membranes typically 10-15 years; PVC and EPDM systems extend to 20-25 years. RSL values consistent across Italian and European manufacturer literature."
+  }},
+  tile_adhesive:{name:"Tile adhesive & grout",rsl_min:30,rsl_max:50,source:{
+    citation:"Reformas con Arte — Vita utile degli elementi del bagno: quando cambiarli. Construction industry reference on bathroom element service life including ceramic adhesive and grout.",
+    url:"https://reformasconarte.es/it/blog/vida-util-elementos-bano-cuando-cambiarlos/",
+    note:"Source tier: construction industry reference. Tile adhesive and grout lose elasticity over time; detachment risk rises after 30 years."
+  }}
+};
+const ROOM_TYPES={
+  kitchen:{name:"Kitchen",icon:"🍳",risks:["plumbing_pipes","drain_pipes","electrical_wiring"]},
+  bathroom:{name:"Bathroom",icon:"🛁",risks:["plumbing_pipes","waterproofing","tile_adhesive"]},
+  living_room:{name:"Living Room",icon:"🛋️",risks:["electrical_wiring"]},
+  bedroom:{name:"Bedroom",icon:"🛌",risks:["electrical_wiring"]},
+  balcony:{name:"Balcony",icon:"🌿",risks:["waterproofing","tile_adhesive","drain_pipes"]}
+};
+
+// HARDCODED: Italy / Milan
+const PRICEBOOK_HTML=`<div class="pb-title">Italian price reference (PM input source)</div><strong>Lombardia regional price list — Prezzario LOM252</strong>, approved by Regional Decree (DGR) XII/4571 of 16 June 2025, published in BURL on 24 June 2025. Approximately 4,598 unit-cost items covering all building work. Prepared in collaboration with Politecnico di Milano. Free online lookup: <a href="https://prezzario.regione.lombardia.it" target="_blank">prezzario.regione.lombardia.it</a>. Reference Italian residential construction cost (ANCE Brescia 2025, derived from DGR 5/53844 + ISTAT): €496.77/m².`;
+
+let STATE={country:"IT",year:1965,complexity:"low",pipeMaterial:"copper",rooms:[],nextRoomId:1};
+
+function getSample(){
+  return{country:"IT",year:1965,complexity:"low",pipeMaterial:"copper",nextRoomId:6,rooms:[
+    {id:1,type:"bathroom",area:6,rate:950,risks:{plumbing_pipes:{cost:80,enabled:true},waterproofing:{cost:55,enabled:true},tile_adhesive:{cost:45,enabled:true}}},
+    {id:2,type:"kitchen",area:12,rate:1200,risks:{plumbing_pipes:{cost:80,enabled:true},drain_pipes:{cost:70,enabled:true},electrical_wiring:{cost:35,enabled:true}}},
+    {id:3,type:"bedroom",area:14,rate:180,risks:{electrical_wiring:{cost:30,enabled:true}}},
+    {id:4,type:"living_room",area:22,rate:200,risks:{electrical_wiring:{cost:30,enabled:true}}},
+    {id:5,type:"balcony",area:8,rate:280,risks:{waterproofing:{cost:60,enabled:true},tile_adhesive:{cost:50,enabled:true},drain_pipes:{cost:65,enabled:true}}}
+  ]};
+}
+
+function getRSL(k){
+  const c=COMPONENTS[k];
+  if(c.use_pipe_material){const m=PIPE_MATERIALS[STATE.pipeMaterial];return{min:m.rsl_min,max:m.rsl_max};}
+  return{min:c.rsl_min,max:c.rsl_max};
+}
+function detPct(age,mn,mx){
+  if(age<=mn)return 0;if(age>=mx)return 100;
+  return Math.pow((age-mn)/(mx-mn),2)*100;
+}
+function buildingAge(){return Math.max(0,2026-STATE.year);}
+function fmt(n){return"€"+new Intl.NumberFormat("it-IT",{maximumFractionDigits:0}).format(Math.round(n));}
+
+function calculate(){
+  const age=buildingAge();
+  let totalBase=0,totalDet=0,roomResults=[];
+  STATE.rooms.forEach(room=>{
+    const rt=ROOM_TYPES[room.type];
+    const area=parseFloat(room.area)||0,rate=parseFloat(room.rate)||0;
+    const roomBase=area*rate;totalBase+=roomBase;
+    const riskResults=[];
+    rt.risks.forEach(ck=>{
+      const rs=room.risks[ck]||{cost:0,enabled:false};
+      const rsl=getRSL(ck);
+      const det=detPct(age,rsl.min,rsl.max);
+      const cost=parseFloat(rs.cost)||0;
+      const addedCost=(rs.enabled!==false)?area*cost*(det/100):0;
+      totalDet+=addedCost;
+      riskResults.push({compKey:ck,compName:COMPONENTS[ck].name,rslMin:rsl.min,rslMax:rsl.max,age,det,cost,enabled:rs.enabled!==false,addedCost,source:COMPONENTS[ck].source});
+    });
+    roomResults.push({room,rt,roomBase,riskResults});
+  });
+  return{age,totalBase,totalDet,total:totalBase+totalDet,roomResults};
+}
+
+function render(){
+  const age=buildingAge();
+  document.getElementById("pageSub").textContent=`A ${STATE.year} building in Milan, Italy. Base cost computed from per-m² rates entered by the project manager. Deterioration cost added per component where building age has exceeded the minimum Reference Service Life.`;
+  document.getElementById("pricebook").innerHTML=PRICEBOOK_HTML;
+  renderRoomList();
+  const res=calculate();
+  document.getElementById("kpiBase").textContent=fmt(res.totalBase);
+  document.getElementById("kpiDet").textContent=fmt(res.totalDet);
+  document.getElementById("kpiTotal").textContent=fmt(res.total);
+  document.getElementById("kpiBaseNote").textContent=`Sum of (area × rate) over ${STATE.rooms.length} room${STATE.rooms.length===1?"":"s"}`;
+  renderCurve(res.age);
+  renderRoomResults(res);
+}
+
+function renderRoomList(){
+  const list=document.getElementById("roomList");
+  if(!STATE.rooms.length){list.innerHTML='';return;}
+  list.innerHTML=STATE.rooms.map(r=>{
+    const rt=ROOM_TYPES[r.type];
+    return`<div class="room-entry">
+      <div class="head"><span class="name">${rt.icon} ${rt.name}</span><button class="remove" data-remove="${r.id}">✕</button></div>
+      <div class="inputs">
+        <div><div class="input-label">Area (m²)</div><input type="number" min="0" step="0.5" value="${r.area}" data-room-id="${r.id}" data-field="area"></div>
+        <div><div class="input-label">Rate (€/m²)</div><input type="number" min="0" step="10" value="${r.rate}" data-room-id="${r.id}" data-field="rate"></div>
+      </div>
+    </div>`;
+  }).join('');
+  list.querySelectorAll("input[data-room-id]").forEach(inp=>{
+    inp.addEventListener("input",e=>{
+      const room=STATE.rooms.find(r=>r.id===parseInt(e.target.dataset.roomId));
+      if(room){room[e.target.dataset.field]=parseFloat(e.target.value)||0;renderJustResults();}
+    });
+  });
+  list.querySelectorAll("button[data-remove]").forEach(btn=>{
+    btn.addEventListener("click",e=>{
+      STATE.rooms=STATE.rooms.filter(r=>r.id!==parseInt(e.target.dataset.remove));render();
+    });
+  });
+}
+
+function renderJustResults(){
+  const res=calculate();
+  document.getElementById("kpiBase").textContent=fmt(res.totalBase);
+  document.getElementById("kpiDet").textContent=fmt(res.totalDet);
+  document.getElementById("kpiTotal").textContent=fmt(res.total);
+  document.getElementById("kpiBaseNote").textContent=`Sum of (area × rate) over ${STATE.rooms.length} room${STATE.rooms.length===1?"":"s"}`;
+  renderRoomResults(res);
+}
+
+function renderCurve(currentAge){
+  const W=760,H=280,P={l:55,r:30,t:25,b:50};
+  const innerW=W-P.l-P.r,innerH=H-P.t-P.b,maxAge=100;
+  const curves=[
+    {name:"Galvanized steel (20-40)",min:20,max:40,color:"#c14545"},
+    {name:"Cast iron / Brass (40-80)",min:40,max:80,color:"#bf6f2e"},
+    {name:"Copper / PVC (50-80)",min:50,max:80,color:"#2d6a4f"},
+    {name:"Electrical wiring (25-40)",min:25,max:40,color:"#7355a8"},
+    {name:"Waterproofing (10-25)",min:10,max:25,color:"#0a2540"}
+  ];
+  const xs=a=>P.l+(a/maxAge)*innerW,ys=p=>P.t+(1-p/100)*innerH;
+  function mkPath(mn,mx){
+    let d=`M ${xs(0)} ${ys(0)} L ${xs(mn)} ${ys(0)}`;
+    for(let a=mn;a<=mx;a++)d+=` L ${xs(a)} ${ys(detPct(a,mn,mx))}`;
+    return d+` L ${xs(maxAge)} ${ys(100)}`;
+  }
+  let grid='';
+  for(let p=0;p<=100;p+=25){grid+=`<line x1="${P.l}" y1="${ys(p)}" x2="${W-P.r}" y2="${ys(p)}" stroke="#e8e6df" stroke-width="1"/><text x="${P.l-8}" y="${ys(p)+4}" text-anchor="end" fill="#5a5a55" font-family="JetBrains Mono,monospace" font-size="10">${p}%</text>`;}
+  for(let a=0;a<=maxAge;a+=20){grid+=`<line x1="${xs(a)}" y1="${P.t}" x2="${xs(a)}" y2="${H-P.b}" stroke="#f0eee7" stroke-width="1"/><text x="${xs(a)}" y="${H-P.b+18}" text-anchor="middle" fill="#5a5a55" font-family="JetBrains Mono,monospace" font-size="10">${a}</text>`;}
+  grid+=`<text x="${W/2}" y="${H-8}" text-anchor="middle" fill="#1a1f2e" font-family="Fraunces,serif" font-size="12" font-weight="600">Building age (years)</text>`;
+  grid+=`<text x="14" y="${P.t+innerH/2}" text-anchor="middle" fill="#1a1f2e" font-family="Fraunces,serif" font-size="12" font-weight="600" transform="rotate(-90,14,${P.t+innerH/2})">Deterioration (%)</text>`;
+  let cs='';curves.forEach(c=>{cs+=`<path d="${mkPath(c.min,c.max)}" stroke="${c.color}" stroke-width="2.2" fill="none" opacity="0.85"/>`;});
+  const al=`<line x1="${xs(currentAge)}" y1="${P.t}" x2="${xs(currentAge)}" y2="${H-P.b}" stroke="#c9a227" stroke-width="2" stroke-dasharray="5,4"/>
+    <rect x="${xs(currentAge)-30}" y="${P.t-18}" width="60" height="16" fill="#c9a227" rx="2"/>
+    <text x="${xs(currentAge)}" y="${P.t-7}" text-anchor="middle" fill="#0a2540" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">Age = ${currentAge}</text>`;
+  let lg='';curves.forEach((c,i)=>{const lx=P.l+4+(i%3)*230,ly=P.t+8+Math.floor(i/3)*18;lg+=`<line x1="${lx}" y1="${ly}" x2="${lx+22}" y2="${ly}" stroke="${c.color}" stroke-width="2.2"/><text x="${lx+28}" y="${ly+4}" fill="#1a1f2e" font-family="Manrope,sans-serif" font-size="10.5">${c.name}</text>`;});
+  document.getElementById("curveSvgWrap").innerHTML=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${grid}${cs}${al}${lg}</svg>`;
+}
+
+function renderRoomResults(res){
+  const wrap=document.getElementById("roomResults");
+  if(!res.roomResults.length){
+    wrap.innerHTML=`<div class="empty"><div class="title">No rooms yet</div><div class="body">Click "Add a room" in the sidebar to begin, or "Reset to sample project" to load a complete 1965 Milan apartment example.</div></div>`;
+    return;
+  }
+  wrap.innerHTML=res.roomResults.map(rr=>{
+    const r=rr.room,rt=rr.rt;
+    const rows=rr.riskResults.map(risk=>{
+      const dc=risk.det===0?'zero':risk.det<25?'low':risk.det<60?'med':'high';
+      const pipeNote=COMPONENTS[risk.compKey].use_pipe_material?`<span style="font-size:10px;color:#9a9a93;display:block;margin-top:2px">[${PIPE_MATERIALS[STATE.pipeMaterial].name}]</span>`:'';
+      const sid=`src-${r.id}-${risk.compKey}`;
+      return`<tr>
+        <td class="label">${risk.compName}${pipeNote}</td>
+        <td class="num">${risk.rslMin}–${risk.rslMax}</td>
+        <td class="num">${risk.age}</td>
+        <td class="num"><span class="det-badge ${dc}">${risk.det.toFixed(1)}%</span></td>
+        <td><input type="number" min="0" step="5" value="${risk.cost}" data-room-id="${r.id}" data-comp="${risk.compKey}" data-field="cost"></td>
+        <td class="num" style="font-weight:600;color:#0a2540">${fmt(risk.addedCost)} <button class="src-toggle" data-toggle-src="${sid}" style="margin-left:8px">Source ↓</button></td>
+      </tr>
+      <tr class="source-row" id="${sid}"><td colspan="6"><div class="src-content">
+        <div class="src-title">Source: ${risk.compName}</div>
+        <div class="src-citation">${risk.source.citation}</div>
+        <div class="src-url"><a href="${risk.source.url}" target="_blank">${risk.source.url}</a></div>
+        <div class="src-note">${risk.source.note}</div>
+      </div></td></tr>`;
+    }).join('');
+    return`<div class="room-detail">
+      <div class="room-head"><h3>${rt.icon} ${rt.name}</h3><span class="room-meta">${r.area} m² × €${r.rate}/m²</span></div>
+      <div class="room-base"><span class="lbl">Room base cost (area × rate)</span><span class="val">${fmt(rr.roomBase)}</span></div>
+      <table class="risks"><thead><tr>
+        <th>Component / Risk</th><th>RSL range</th><th>Age</th><th>Deterioration</th><th>Repl. cost €/m²</th><th>Added cost</th>
+      </tr></thead><tbody>${rows}</tbody></table>
+    </div>`;
+  }).join('');
+  wrap.querySelectorAll("input[data-comp]").forEach(inp=>{
+    inp.addEventListener("input",e=>{
+      const room=STATE.rooms.find(r=>r.id===parseInt(e.target.dataset.roomId));
+      if(room){if(!room.risks[e.target.dataset.comp])room.risks[e.target.dataset.comp]={cost:0,enabled:true};room.risks[e.target.dataset.comp].cost=parseFloat(e.target.value)||0;renderJustResults();}
+    });
+  });
+  wrap.querySelectorAll("button[data-toggle-src]").forEach(btn=>{
+    btn.addEventListener("click",e=>{
+      const row=document.getElementById(e.target.dataset.toggleSrc);
+      if(row){row.classList.toggle("open");e.target.classList.toggle("open");e.target.textContent=row.classList.contains("open")?"Source ↑":"Source ↓";}
+    });
+  });
+}
+
+function loadSample(){
+  STATE=getSample();
+  document.getElementById("constructionYear").value=STATE.year;
+  document.getElementById("pipeMaterial").value=STATE.pipeMaterial;
+  render();
+}
+
+function init(){
+  document.getElementById("constructionYear").addEventListener("input",e=>{
+    STATE.year=parseInt(e.target.value)||1965;renderJustResults();renderCurve(buildingAge());
+  });
+  document.getElementById("pipeMaterial").addEventListener("change",e=>{
+    STATE.pipeMaterial=e.target.value;renderJustResults();renderCurve(buildingAge());
+  });
+  const picker=document.getElementById("roomPicker");
+  document.getElementById("addRoomBtn").addEventListener("click",()=>picker.classList.toggle("hidden"));
+  picker.querySelectorAll("button[data-type]").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const rt=ROOM_TYPES[b.dataset.type];
+      const risks={};rt.risks.forEach(rk=>{risks[rk]={cost:50,enabled:true};});
+      STATE.rooms.push({id:STATE.nextRoomId++,type:b.dataset.type,area:10,rate:200,risks});
+      picker.classList.add("hidden");render();
+    });
+  });
+  document.getElementById("resetBtn").addEventListener("click",loadSample);
+  loadSample();
+}
+window.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
